@@ -1,21 +1,6 @@
 # Btns animatiomation design
 
 ## links
-1. live link:- 
-2. repo link:-
+1. live link:- https://hover-btn-ecru.vercel.app
+2. repo link:-https://github.com/AnshuChaudhary012/Hover-Btn
 
-## Description
-
-Write your project description here.
-
-## Technologies
-
-- HTML
-- Tailwind CSS
-- JavaScript
-
-## Features
-
-- Feature 1
-- Feature 2
-- Feature 3
