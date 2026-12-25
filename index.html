@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Button Animation Gallery — 210 Live CSS Effects</title>
-  <meta name="description" content="A searchable, filterable gallery of 210 live HTML/CSS/JS button animations across Hover, Click, Loading, Text, and Icon categories with copy-ready AI prompts and CSS inspector." />
+  <title>Button Animation Gallery — 228 Live CSS Effects</title>
+  <meta name="description" content="A searchable, filterable gallery of 228 live HTML/CSS/JS button animations across Hover, Click, Loading, Text, and Icon categories with copy-ready AI prompts and CSS inspector." />
 
   <!-- Tailwind CSS Play CDN (no build step, no frameworks) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -82,12 +82,14 @@
     .copy-btn:focus-visible,
     .inspect-btn:focus-visible,
     .fav-btn:focus-visible,
+    .delete-btn:focus-visible,
     .filter-tab:focus-visible,
     .motion-toggle:focus-visible,
     .stage-toggle-btn:focus-visible,
     .search-input:focus-visible,
     .reset-btn:focus-visible,
-    .dialog-btn:focus-visible {
+    .dialog-btn:focus-visible,
+    .toast-btn:focus-visible {
       outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -96,21 +98,25 @@
     .copy-btn,
     .inspect-btn,
     .fav-btn,
+    .delete-btn,
     .filter-tab,
     .motion-toggle,
     .stage-toggle-btn,
     .reset-btn,
-    .dialog-btn {
+    .dialog-btn,
+    .toast-btn {
       transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
     }
     .copy-btn:active,
     .inspect-btn:active,
     .fav-btn:active,
+    .delete-btn:active,
     .filter-tab:active,
     .motion-toggle:active,
     .stage-toggle-btn:active,
     .reset-btn:active,
-    .dialog-btn:active {
+    .dialog-btn:active,
+    .toast-btn:active {
       transform: scale(0.96);
     }
 
@@ -159,7 +165,7 @@
       animation-play-state: paused !important;
     }
 
-    /* Smooth offscreen rendering for 210 cards on mobile & desktop */
+    /* Smooth offscreen rendering for 228 cards on mobile & desktop */
     .anim-card {
       content-visibility: auto;
       contain-intrinsic-size: auto 292px;
@@ -171,6 +177,25 @@
     .anim-card.is-highlighted {
       animation: card-spotlight 1.5s ease-out both;
     }
+
+    /* Undo toast entrance */
+    #undo-toast {
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #undo-toast[data-open="false"] {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+    #undo-toast[data-open="true"] {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #undo-toast { transition: opacity 150ms ease; }
+      #undo-toast[data-open="false"] { transform: translate(-50%, 0); }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#09090b] text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
@@ -180,8 +205,8 @@
     <header class="mb-8 flex flex-col gap-5 border-b border-zinc-800/80 pb-7 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl">
         <div class="mb-2.5 flex flex-wrap items-center gap-2">
-          <span class="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300">
-            210 Live Effects
+          <span id="total-count-badge" class="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300">
+            228 Live Effects
           </span>
           <span class="text-xs font-medium uppercase tracking-widest text-zinc-500">
             Pure HTML · Tailwind · Vanilla JS
@@ -260,7 +285,7 @@
         <input
           id="search-input"
           type="search"
-          placeholder="Search 210 animations..."
+          placeholder="Search 228 animations..."
           autocomplete="off"
           class="search-input w-full rounded-xl border border-zinc-800 bg-zinc-900/90 py-2.5 pl-10 pr-4 text-sm text-zinc-100 placeholder:text-zinc-500 hover:border-zinc-700"
         />
@@ -269,9 +294,26 @@
 
     <!-- Dynamic Card Grid -->
     <main>
-      <div class="mb-4 flex items-center justify-between text-xs text-zinc-500">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
         <p id="results-summary" aria-live="polite"></p>
-        <p class="hidden sm:block">Tip: Click the star on any card to save favorites, or the eye icon to view CSS.</p>
+        <div id="deleted-controls" class="hidden flex-wrap items-center gap-2">
+          <span id="deleted-count-label" class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-medium text-rose-300"></span>
+          <button
+            id="copy-deleted-btn"
+            type="button"
+            class="reset-btn rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:border-indigo-500/50 hover:text-white data-[copied]:border-emerald-500/50 data-[copied]:bg-emerald-500/15 data-[copied]:text-emerald-300"
+            title="Copy the list of deleted animation names"
+          >
+            <span class="btn-label">Copy deleted list</span>
+          </button>
+          <button
+            id="restore-all-btn"
+            type="button"
+            class="reset-btn rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-100"
+          >
+            Restore all
+          </button>
+        </div>
       </div>
 
       <section
@@ -355,6 +397,24 @@
     </div>
   </dialog>
 
+  <!-- Non-blocking Undo toast shown after deleting an animation -->
+  <div
+    id="undo-toast"
+    data-open="false"
+    role="region"
+    aria-label="Delete notification"
+    class="fixed bottom-5 left-1/2 z-50 flex max-w-[92vw] items-center gap-3 rounded-xl border border-zinc-700/90 bg-zinc-900/95 px-4 py-2.5 text-xs text-zinc-200 shadow-2xl backdrop-blur"
+  >
+    <span id="undo-toast-text" class="truncate"></span>
+    <button
+      id="undo-delete-btn"
+      type="button"
+      class="toast-btn shrink-0 rounded-lg border border-indigo-500/50 bg-indigo-500/20 px-2.5 py-1 font-semibold text-indigo-200 hover:bg-indigo-500/30"
+    >
+      Undo
+    </button>
+  </div>
+
   <!-- Separate live region outside buttons for reliable screen-reader copy feedback -->
   <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
 
@@ -365,6 +425,7 @@
     // =========================================================================
     const CATEGORIES = ['All', 'Hover', 'Click', 'Loading', 'Text', 'Icon', 'Favorites'];
     const FAVORITES_KEY = 'btn-gallery-favorites-v1';
+    const DELETED_KEY = 'btn-gallery-deleted-v1';
 
     const CATEGORY_STYLES = {
       Hover:   'border-indigo-500/30 bg-indigo-500/10 text-indigo-300',
@@ -1626,7 +1687,7 @@
     ];
 
     // =========================================================================
-    // 2B. EXTENDED LIBRARY (+150 MORE EFFECTS -> 210 TOTAL)
+    // 2B. EXTENDED LIBRARY (+168 MORE EFFECTS -> 228 TOTAL)
     //     Cleanly appended into the same single ANIMATIONS array.
     // =========================================================================
     const p = (desc) => `${PRESERVE_RULE}\n\n${desc}`;
@@ -1847,6 +1908,156 @@
         name: 'Depth Elevation', classes: 'btn-hx-depth',
         css: `.btn-hx-depth{transition:transform 260ms cubic-bezier(0.22,1,0.36,1),box-shadow 260ms ease}.btn-hx-depth:hover,.btn-hx-depth:focus-visible{transform:translateY(-6px);box-shadow:0 2px 4px rgba(0,0,0,0.25),0 8px 16px rgba(0,0,0,0.3),0 20px 34px -8px rgba(var(--btn-glow),0.55)}`,
         prompt: p('Add a multi-layer Depth Elevation hover lift translating Y -6px with three stacked realistic drop shadows over 260ms.')
+      },
+      {
+        name: 'Brand Circle Fill',
+        tag: 'New',
+        classes: 'btn-brand-fill',
+        hint: 'Center circle invert',
+        markup: `<span class="bf-circle" aria-hidden="true"></span><span class="bf-label">Get Started</span>`,
+        css: `
+          .btn-brand-fill {
+            overflow: hidden;
+            isolation: isolate;
+            transition: color 500ms ease, box-shadow 500ms ease;
+          }
+          .btn-brand-fill .bf-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+          }
+          .btn-brand-fill .bf-label {
+            position: relative;
+            z-index: 1;
+            transition: color 500ms ease;
+          }
+          .btn-brand-fill:hover .bf-label,
+          .btn-brand-fill:focus-visible .bf-label {
+            color: var(--btn-bg);
+          }
+          .btn-brand-fill:hover,
+          .btn-brand-fill:focus-visible {
+            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.28);
+          }
+          @media (prefers-reduced-motion: no-preference) {
+            .btn-brand-fill .bf-circle {
+              transition: width 500ms ease-out, height 500ms ease-out, opacity 500ms ease-out;
+            }
+            .btn-brand-fill:hover .bf-circle,
+            .btn-brand-fill:focus-visible .bf-circle {
+              width: 210px;
+              height: 210px;
+              opacity: 1;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .btn-brand-fill .bf-circle {
+              width: 100%;
+              height: 100%;
+              border-radius: inherit;
+              transition: opacity 220ms ease;
+            }
+            .btn-brand-fill:hover .bf-circle,
+            .btn-brand-fill:focus-visible .bf-circle {
+              opacity: 1;
+            }
+          }
+        `,
+        prompt: p('Add a Brand Circle Fill hover animation (Tailwind group-hover style): set relative, overflow: hidden, and isolation: isolate on the button. Place an absolute centered circle span (left: 50%; top: 50%; width: 0; height: 0; border-radius: 9999px; background: #ffffff; opacity: 0; transform: translate(-50%, -50%); pointer-events: none) behind the label span (relative; z-index: 1). On hover/focus-visible, smoothly expand the white circle over 500ms ease-out to cover the button with opacity 1 while inverting the label color to the button\'s default background color over 500ms ease. Under prefers-reduced-motion: reduce, fade opacity without resizing.')
+      },
+      // --- Simple, clean everyday Hover designs (+17 -> 78 Hover total) ---
+      {
+        name: 'Simple Darken', tag: 'Simple', classes: 'btn-hs-darken', hint: 'Subtle shade shift',
+        css: `.btn-hs-darken{transition:filter 180ms ease}.btn-hs-darken:hover,.btn-hs-darken:focus-visible{filter:brightness(0.86)}`,
+        prompt: p('Add a Simple Darken hover effect: transition filter: brightness(0.86) smoothly over 180ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Simple Lighten', tag: 'Simple', classes: 'btn-hs-lighten', hint: 'Subtle tint shift',
+        css: `.btn-hs-lighten{transition:filter 180ms ease}.btn-hs-lighten:hover,.btn-hs-lighten:focus-visible{filter:brightness(1.14)}`,
+        prompt: p('Add a Simple Lighten hover effect: transition filter: brightness(1.14) smoothly over 180ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'White Invert', tag: 'Simple', classes: 'btn-hs-invert', hint: 'Clean color swap',
+        css: `.btn-hs-invert{transition:background-color 220ms ease,color 220ms ease,box-shadow 220ms ease}.btn-hs-invert:hover,.btn-hs-invert:focus-visible{background-color:#ffffff;color:var(--btn-bg);box-shadow:0 0 0 1px rgba(79,70,229,0.3)}`,
+        prompt: p('Add a clean White Invert hover effect: transition the button fill to #ffffff and text color to the button\'s default background color over 220ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Ghost Outline', tag: 'Simple', classes: 'btn-hs-ghost', hint: 'Clean border flip',
+        css: `.btn-hs-ghost{transition:background-color 220ms ease,color 220ms ease,box-shadow 220ms ease}.btn-hs-ghost:hover,.btn-hs-ghost:focus-visible{background-color:rgba(79,70,229,0.12);color:#818cf8;box-shadow:inset 0 0 0 2px #818cf8}`,
+        prompt: p('Add a minimal Ghost Outline hover effect: fade the background to a soft 12% tint, show a crisp inset 2px border, and tint the text smoothly over 220ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Pill Morph', tag: 'Simple', classes: 'btn-hs-pill', hint: 'Soft rounded morph',
+        css: `.btn-hs-pill{transition:border-radius 260ms cubic-bezier(0.22,1,0.36,1)}.btn-hs-pill:hover,.btn-hs-pill:focus-visible{border-radius:9999px}`,
+        prompt: p('Add a simple Pill Morph hover effect: smoothly transition border-radius to 9999px over 260ms cubic-bezier(0.22, 1, 0.36, 1) on :hover and :focus-visible.')
+      },
+      {
+        name: 'Sharp Corners', tag: 'Simple', classes: 'btn-hs-sharp', hint: 'Minimal square morph',
+        css: `.btn-hs-sharp{transition:border-radius 240ms cubic-bezier(0.22,1,0.36,1)}.btn-hs-sharp:hover,.btn-hs-sharp:focus-visible{border-radius:2px}`,
+        prompt: p('Add a simple Sharp Corners hover effect: smoothly transition border-radius down to 2px over 240ms cubic-bezier(0.22, 1, 0.36, 1) on :hover and :focus-visible.')
+      },
+      {
+        name: 'Soft Shadow', tag: 'Simple', classes: 'btn-hs-shadow', hint: 'Shadow only, no move',
+        css: `.btn-hs-shadow{transition:box-shadow 220ms ease}.btn-hs-shadow:hover,.btn-hs-shadow:focus-visible{box-shadow:0 8px 22px -6px rgba(var(--btn-glow),0.62)}`,
+        prompt: p('Add a calm Soft Shadow hover effect with no movement: fade in a soft tinted box-shadow (0 8px 22px -6px) over 220ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Mini Lift', tag: 'Simple', classes: 'btn-hs-minilift', hint: 'Gentle 2px rise',
+        css: `.btn-hs-minilift{transition:transform 200ms ease,box-shadow 200ms ease}.btn-hs-minilift:hover,.btn-hs-minilift:focus-visible{box-shadow:0 6px 14px -4px rgba(var(--btn-glow),0.5)}@media (prefers-reduced-motion:no-preference){.btn-hs-minilift:hover,.btn-hs-minilift:focus-visible{transform:translateY(-2px)}}`,
+        prompt: p('Add a subtle Mini Lift hover effect: raise the button by translateY(-2px) with a soft shadow over 200ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Mini Scale', tag: 'Simple', classes: 'btn-hs-miniscale', hint: 'Subtle 3% zoom',
+        css: `.btn-hs-miniscale{transition:transform 200ms ease}@media (prefers-reduced-motion:no-preference){.btn-hs-miniscale:hover,.btn-hs-miniscale:focus-visible{transform:scale(1.03)}}`,
+        prompt: p('Add a minimal Mini Scale hover effect: scale the button gently to scale(1.03) over 200ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Soft Opacity', tag: 'Simple', classes: 'btn-hs-opacity', hint: 'Classic gentle fade',
+        css: `.btn-hs-opacity{transition:opacity 180ms ease}.btn-hs-opacity:hover,.btn-hs-opacity:focus-visible{opacity:0.84}`,
+        prompt: p('Add a classic Soft Opacity hover effect: transition opacity smoothly to 0.84 over 180ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Inner Ring', tag: 'Simple', classes: 'btn-hs-inner', hint: 'Inset crisp rim',
+        css: `.btn-hs-inner{transition:box-shadow 200ms ease}.btn-hs-inner:hover,.btn-hs-inner:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,0.68)}`,
+        prompt: p('Add a clean Inner Ring hover effect: fade in a crisp inset 2px translucent white border ring over 200ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Outer Ring', tag: 'Simple', classes: 'btn-hs-outer', hint: 'Soft halo ring',
+        css: `.btn-hs-outer{transition:box-shadow 200ms ease}.btn-hs-outer:hover,.btn-hs-outer:focus-visible{box-shadow:0 0 0 4px rgba(var(--btn-glow),0.36)}`,
+        prompt: p('Add a simple Outer Ring hover effect: fade in a clean 4px translucent halo ring (box-shadow: 0 0 0 4px) tinted to the button color over 200ms ease.')
+      },
+      {
+        name: 'Double Ring Gap', tag: 'Simple', classes: 'btn-hs-gapring', hint: 'Offset focus ring',
+        css: `.btn-hs-gapring{transition:box-shadow 220ms ease}.btn-hs-gapring:hover,.btn-hs-gapring:focus-visible{box-shadow:0 0 0 2px rgba(9,9,11,0.9),0 0 0 4px #818cf8}`,
+        prompt: p('Add a clean Double Ring Gap hover effect: show a 2px gap shadow followed by a crisp 2px outer accent ring over 220ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Subtle Tint Overlay', tag: 'Simple', classes: 'btn-hs-tint', hint: 'Clean light wash',
+        css: `.btn-hs-tint{overflow:hidden;isolation:isolate}.btn-hs-tint::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.14);opacity:0;pointer-events:none;z-index:-1;transition:opacity 200ms ease}.btn-hs-tint:hover::before,.btn-hs-tint:focus-visible::before{opacity:1}`,
+        prompt: p('Add a Subtle Tint Overlay hover effect: fade in a soft 14% white ::before wash over the button background in 200ms ease on :hover and :focus-visible.')
+      },
+      {
+        name: 'Bottom Bar Fade', tag: 'Simple', classes: 'btn-hs-bbar', hint: 'Minimal bottom edge',
+        css: `.btn-hs-bbar{overflow:hidden;isolation:isolate}.btn-hs-bbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,0.85);opacity:0;pointer-events:none;transition:opacity 220ms ease}.btn-hs-bbar:hover::after,.btn-hs-bbar:focus-visible::after{opacity:1}`,
+        prompt: p('Add a minimal Bottom Bar Fade hover effect: fade in a crisp 3px white bar flush along the inside bottom edge of the button over 220ms ease.')
+      },
+      {
+        name: 'Left Accent Strip', tag: 'Simple', classes: 'btn-hs-lstrip', hint: 'Clean side indicator',
+        css: `.btn-hs-lstrip{overflow:hidden;isolation:isolate}.btn-hs-lstrip::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(255,255,255,0.88);transform:scaleY(0);transform-origin:center;pointer-events:none;transition:transform 220ms cubic-bezier(0.22,1,0.36,1)}.btn-hs-lstrip:hover::before,.btn-hs-lstrip:focus-visible::before{transform:scaleY(1)}`,
+        prompt: p('Add a simple Left Accent Strip hover effect: grow a crisp 4px white vertical accent bar along the inside left edge from center over 220ms.')
+      },
+      {
+        name: 'Text Soft Nudge', tag: 'Simple', classes: 'btn-hs-txup', hint: 'Subtle label lift', markup: `<span class="hs-l">Get Started</span>`,
+        css: `.btn-hs-txup .hs-l{display:inline-block;transition:transform 200ms ease}@media (prefers-reduced-motion:no-preference){.btn-hs-txup:hover .hs-l,.btn-hs-txup:focus-visible .hs-l{transform:translateY(-2px)}}`,
+        prompt: p('Add a minimal Text Soft Nudge hover effect: keep the button body completely still and gently lift only the label by translateY(-2px) over 200ms ease.')
       }
     ].map((x) => ({ category: 'Hover', ...x }));
 
@@ -2451,6 +2662,27 @@
       }
     }
 
+    function loadDeleted() {
+      try {
+        const raw = localStorage.getItem(DELETED_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch {
+        return new Set();
+      }
+    }
+    const deleted = loadDeleted();
+
+    function saveDeleted() {
+      try {
+        localStorage.setItem(DELETED_KEY, JSON.stringify([...deleted]));
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    }
+
+    let lastDeletedName = null;
+    let undoTimer = null;
+
     const tabsEl = document.getElementById('filter-tabs');
     const searchInput = document.getElementById('search-input');
     const gridEl = document.getElementById('gallery-grid');
@@ -2459,6 +2691,14 @@
     const emptyDesc = document.getElementById('empty-description');
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
     const resultsSummary = document.getElementById('results-summary');
+    const totalCountBadge = document.getElementById('total-count-badge');
+    const deletedControls = document.getElementById('deleted-controls');
+    const deletedCountLabel = document.getElementById('deleted-count-label');
+    const copyDeletedBtn = document.getElementById('copy-deleted-btn');
+    const restoreAllBtn = document.getElementById('restore-all-btn');
+    const undoToast = document.getElementById('undo-toast');
+    const undoToastText = document.getElementById('undo-toast-text');
+    const undoDeleteBtn = document.getElementById('undo-delete-btn');
     const statusRegion = document.getElementById('copy-status');
     const dialog = document.getElementById('inspector-dialog');
     const dialogTitle = document.getElementById('dialog-title');
@@ -2467,13 +2707,54 @@
     const dialogCopyBtn = document.getElementById('dialog-copy-btn');
     const dialogCloseBtn = document.getElementById('dialog-close-btn');
 
+    function getActiveAnimations() {
+      return ANIMATIONS.filter((a) => !deleted.has(a.name));
+    }
+
+    function updateGlobalCounts() {
+      const remaining = getActiveAnimations().length;
+      if (totalCountBadge) totalCountBadge.textContent = `${remaining} Live Effects`;
+      searchInput.placeholder = `Search ${remaining} animations...`;
+
+      if (deleted.size > 0) {
+        deletedControls.classList.remove('hidden');
+        deletedControls.classList.add('flex');
+        deletedCountLabel.textContent = `${deleted.size} deleted`;
+      } else {
+        deletedControls.classList.add('hidden');
+        deletedControls.classList.remove('flex');
+      }
+    }
+
+    function showUndoToast(name) {
+      lastDeletedName = name;
+      clearTimeout(undoTimer);
+      undoToastText.textContent = `Deleted "${name}"`;
+      undoToast.dataset.open = 'true';
+      undoTimer = setTimeout(() => {
+        undoToast.dataset.open = 'false';
+        lastDeletedName = null;
+      }, 5000);
+    }
+
+    function announce(msg) {
+      let text = msg;
+      if (text === lastAnnouncement) text += '\u00A0';
+      lastAnnouncement = text;
+      statusRegion.textContent = '';
+      requestAnimationFrame(() => {
+        statusRegion.textContent = text;
+      });
+    }
+
     // =========================================================================
     // 5. RENDER FILTER TABS WITH LIVE COUNTS
     // =========================================================================
     function getCategoryCount(category) {
-      if (category === 'All') return ANIMATIONS.length;
-      if (category === 'Favorites') return ANIMATIONS.filter((a) => favorites.has(a.name)).length;
-      return ANIMATIONS.filter((item) => item.category === category).length;
+      const active = getActiveAnimations();
+      if (category === 'All') return active.length;
+      if (category === 'Favorites') return active.filter((a) => favorites.has(a.name)).length;
+      return active.filter((item) => item.category === category).length;
     }
 
     function renderTabs() {
@@ -2538,12 +2819,33 @@
 
       if (item.tag) {
         const tag = document.createElement('span');
-        tag.className = item.tag === 'Trending'
-          ? 'absolute left-3 top-3 rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300'
-          : 'absolute left-3 top-3 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300';
+        const tagColors = {
+          Trending: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
+          New:      'border-emerald-500/35 bg-emerald-500/15 text-emerald-300',
+          Simple:   'border-sky-500/35 bg-sky-500/15 text-sky-300'
+        };
+        tag.className = `absolute left-3 top-3 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${tagColors[item.tag] || tagColors.New}`;
         tag.textContent = item.tag;
         stage.append(tag);
       }
+
+      // Top-right corner actions: Delete + Favorite star
+      const cornerActions = document.createElement('div');
+      cornerActions.className = 'absolute right-3 top-3 flex items-center gap-1.5';
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.dataset.index = String(index);
+      deleteBtn.setAttribute('aria-label', `Delete ${item.name}`);
+      deleteBtn.title = 'Delete permanently';
+      deleteBtn.className =
+        'delete-btn rounded-lg border border-zinc-700/60 bg-zinc-900/70 p-1.5 text-zinc-400 hover:border-rose-500/50 hover:bg-rose-500/15 hover:text-rose-300';
+      deleteBtn.append(
+        createSvgIcon(
+          '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',
+          'h-3.5 w-3.5'
+        )
+      );
 
       const favBtn = document.createElement('button');
       favBtn.type = 'button';
@@ -2551,8 +2853,8 @@
       favBtn.setAttribute('aria-label', isFav ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`);
       favBtn.setAttribute('aria-pressed', String(isFav));
       favBtn.className = isFav
-        ? 'fav-btn absolute right-3 top-3 rounded-lg border border-amber-500/40 bg-amber-500/15 p-1.5 text-amber-300'
-        : 'fav-btn absolute right-3 top-3 rounded-lg border border-zinc-700/60 bg-zinc-900/70 p-1.5 text-zinc-400 hover:border-zinc-600 hover:text-amber-300';
+        ? 'fav-btn rounded-lg border border-amber-500/40 bg-amber-500/15 p-1.5 text-amber-300'
+        : 'fav-btn rounded-lg border border-zinc-700/60 bg-zinc-900/70 p-1.5 text-zinc-400 hover:border-zinc-600 hover:text-amber-300';
       favBtn.append(
         createSvgIcon(
           '<path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01Z"/>',
@@ -2562,7 +2864,8 @@
           isFav ? 'currentColor' : 'none'
         )
       );
-      stage.append(favBtn);
+      cornerActions.append(deleteBtn, favBtn);
+      stage.append(cornerActions);
 
       const liveBtn = document.createElement('button');
       liveBtn.type = 'button';
@@ -2642,6 +2945,7 @@
       const filtered = ANIMATIONS
         .map((item, index) => ({ item, index }))
         .filter(({ item }) => {
+          if (deleted.has(item.name)) return false;
           const matchesCategory =
             activeCategory === 'All' ||
             (activeCategory === 'Favorites' ? favorites.has(item.name) : item.category === activeCategory);
@@ -2649,6 +2953,8 @@
             !normalizedQuery || item.name.toLowerCase().includes(normalizedQuery);
           return matchesCategory && matchesSearch;
         });
+
+      updateGlobalCounts();
 
       const noun = filtered.length === 1 ? 'animation' : 'animations';
       resultsSummary.textContent = normalizedQuery
@@ -2663,9 +2969,12 @@
         if (activeCategory === 'Favorites' && !normalizedQuery) {
           emptyTitle.textContent = 'No favorites saved yet';
           emptyDesc.textContent = 'Click the star icon in the corner of any animation card to bookmark it here.';
+        } else if (getActiveAnimations().length === 0) {
+          emptyTitle.textContent = 'All animations deleted';
+          emptyDesc.textContent = 'Use "Restore all" above to bring them back anytime.';
         } else {
           emptyTitle.textContent = `No matches for "${searchQuery.trim()}"`;
-          emptyDesc.textContent = `Try a different animation name or browse all ${ANIMATIONS.length} animations.`;
+          emptyDesc.textContent = `Try a different animation name or browse all ${getActiveAnimations().length} animations.`;
         }
         return;
       }
@@ -3120,6 +3429,29 @@
         return;
       }
 
+      const deleteBtn = event.target.closest('.delete-btn');
+      if (deleteBtn) {
+        const entry = ANIMATIONS[Number(deleteBtn.dataset.index)];
+        if (!entry) return;
+        const card = deleteBtn.closest('.anim-card');
+        const nextFocusIdx = card?.nextElementSibling?.dataset.cardIndex;
+        deleted.add(entry.name);
+        if (favorites.delete(entry.name)) saveFavorites();
+        saveDeleted();
+        renderTabs();
+        renderGrid();
+        showUndoToast(entry.name);
+        announce(`Deleted ${entry.name}`);
+        // Keep keyboard focus sensible after removing a card
+        if (event.detail === 0) {
+          const fallback = nextFocusIdx
+            ? gridEl.querySelector(`.delete-btn[data-index="${nextFocusIdx}"]`)
+            : gridEl.querySelector('.delete-btn');
+          (fallback || searchInput)?.focus();
+        }
+        return;
+      }
+
       const favBtn = event.target.closest('.fav-btn');
       if (favBtn) {
         const entry = ANIMATIONS[Number(favBtn.dataset.index)];
@@ -3181,6 +3513,41 @@
       void pick.offsetWidth;
       pick.classList.add('is-highlighted');
       setTimeout(() => pick.classList.remove('is-highlighted'), 1600);
+    });
+
+    // Undo single deletion from toast
+    undoDeleteBtn.addEventListener('click', () => {
+      if (!lastDeletedName) return;
+      const restored = lastDeletedName;
+      deleted.delete(restored);
+      saveDeleted();
+      clearTimeout(undoTimer);
+      undoToast.dataset.open = 'false';
+      lastDeletedName = null;
+      renderTabs();
+      renderGrid();
+      announce(`Restored ${restored}`);
+    });
+
+    // Copy deleted animation names so you can remove them from source code too
+    copyDeletedBtn.addEventListener('click', async () => {
+      const list = [...deleted].join('\n');
+      if (!list) return;
+      await copyTextWithFeedback(copyDeletedBtn, list, 'Copy deleted list');
+    });
+
+    // Restore all deleted animations
+    restoreAllBtn.addEventListener('click', () => {
+      if (deleted.size === 0) return;
+      if (!window.confirm(`Restore all ${deleted.size} deleted animations?`)) return;
+      deleted.clear();
+      saveDeleted();
+      clearTimeout(undoTimer);
+      undoToast.dataset.open = 'false';
+      lastDeletedName = null;
+      renderTabs();
+      renderGrid();
+      announce('Restored all deleted animations');
     });
 
     // Initial render
